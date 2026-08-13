@@ -1,0 +1,42 @@
+name: Build Store JSON
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'alliance_tournament_store_updated.csv'
+      - 'build.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-json:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build JSON from CSV
+        run: python build.py
+
+      - name: Commit generated JSON
+        run: |
+          if git diff --quiet -- alliance_tournament_store_updated.json; then
+            echo "No JSON changes detected."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alliance_tournament_store_updated.json
+          git commit -m "Auto-build store JSON from CSV"
+          git push
