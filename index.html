@@ -19,6 +19,9 @@ h1{font-size:20px;margin:0 0 4px}
 select,input[type=number]{background:#0b1b23;border:1px solid var(--border);color:var(--text);padding:8px 9px;border-radius:7px}
 button{font:inherit;border:1px solid var(--border);background:#122833;color:var(--text);border-radius:7px;padding:7px 10px;cursor:pointer}
 button:hover{background:#1b3946}
+.action-row{display:flex;gap:5px;margin-top:2px}.icon-btn{width:36px;height:32px;padding:0;font-size:19px}.icon-btn.star{color:#ffd45a}.icon-btn.cross{color:#ff8f8f}.checkout-btn{background:#1c4731;border-color:#3f8159;font-weight:700}.cart-reset{background:#3b2222}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}.modal{width:min(950px,100%);max-height:90vh;overflow:auto;background:#0d2029;border:1px solid var(--border);border-radius:12px;padding:20px}.modal table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}.modal th,.modal td{border-bottom:1px solid #29434d;padding:7px;text-align:left}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
+@media print{body>*:not(#checkoutModal){display:none!important}#checkoutModal{display:block!important;position:static;background:white;color:black;padding:0}#checkoutModal .modal{max-height:none;box-shadow:none;border:0;width:100%;background:white;color:black}#checkoutModal .modal-actions{display:none}#checkoutModal table{color:black}}
 .toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:#0b1b23}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .filter-label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
@@ -50,7 +53,7 @@ footer{padding:10px 18px 24px;color:var(--muted);font-size:11px}
 <body>
 <header>
   <h1>STFC Alliance Tournament Store Planner</h1>
-  <div class="sub">Store data is loaded from alliance_tournament_store_updated.json. Purchase selections and “Not needed” flags persist in this browser.</div>
+  <div class="sub">Store data is loaded from alliance_tournament_store_v3.json. Cart quantities, stars, and crossed-out items persist in this browser.</div>
 
   <div class="controls">
     <input id="search" class="search" placeholder="Search items...">
@@ -59,12 +62,17 @@ footer{padding:10px 18px 24px;color:var(--muted);font-size:11px}
       <option value="Alliance Tournament Credits">Alliance Tournament Credits</option>
       <option value="Legendary Tournament Credits">Legendary Tournament Credits</option>
     </select>
+    <select id="category">
+      <option value="all">All categories</option>
+      <option>Artifact</option><option>Tech</option><option>Officers</option>
+      <option>Ships Bps and Refits</option><option>Primes</option><option>Others</option>
+    </select>
     <select id="needFilter">
       <option value="all">All items</option>
       <option value="needed">Needed only</option>
-      <option value="not-needed">Not needed only</option>
+      <option value="not-needed">Crossed out only</option><option value="starred">Starred only</option>
     </select>
-    <button id="resetQty">Reset quantities</button>
+    <button id="checkout" class="checkout-btn">Checkout / Summary</button><button id="resetCart">Reset Cart</button><button id="resetQty">Reset quantities</button><button id="resetStars">Clear stars</button>
     <button id="resetNotNeeded">Clear “Not needed”</button>
   </div>
 
@@ -98,7 +106,7 @@ footer{padding:10px 18px 24px;color:var(--muted);font-size:11px}
     <div class="total"><div class="label">Alliance Tournament Credits</div><div id="atTotal" class="value">0</div></div>
     <div class="total"><div class="label">Legendary Tournament Credits</div><div id="legTotal" class="value">0</div></div>
     <div class="total"><div class="label">Selected purchase packs</div><div id="packTotal" class="value">0</div></div>
-    <div class="total"><div class="label">Items marked not needed</div><div id="notNeededTotal" class="value">0</div></div>
+    <div class="total"><div class="label">Items crossed out</div><div id="notNeededTotal" class="value">0</div></div>
   </div>
 </header>
 
@@ -114,10 +122,12 @@ let items = [];
 const saved = JSON.parse(localStorage.getItem('stfc-at-store-plan-v2') || '{}');
 const state = saved.quantities || {};
 const notNeeded = saved.notNeeded || {};
+const starred = saved.starred || {};
 
 const grid = document.getElementById('grid');
 const search = document.getElementById('search');
 const currency = document.getElementById('currency');
+const category = document.getElementById('category');
 const needFilter = document.getElementById('needFilter');
 const applyReq = document.getElementById('applyReq');
 const rankFilter = document.getElementById('rankFilter');
@@ -129,7 +139,7 @@ const rankOrder = {Novice:1, Apprentice:2, Adept:3, Expert:4, Master:5};
 function fmt(n) { return Number(n||0).toLocaleString('en-US'); }
 function qty(i) { return Number(state[i] || 0); }
 function save() {
-  localStorage.setItem('stfc-at-store-plan-v2', JSON.stringify({quantities:state, notNeeded}));
+  localStorage.setItem('stfc-at-store-plan-v2', JSON.stringify({quantities:state, notNeeded, starred}));
 }
 function setQty(i, q) {
   const item = items[i];
@@ -168,6 +178,10 @@ function requirementBadges(item) {
   if (!out.length) out.push('<span class="badge">Requirements: —</span>');
   return out.join('');
 }
+function toggleStar(i) {
+  if (starred[i]) delete starred[i]; else starred[i]=true;
+  save(); render();
+}
 function render() {
   const term = search.value.trim().toLowerCase();
   const cur = currency.value;
@@ -179,8 +193,10 @@ function render() {
     const isNotNeeded = !!notNeeded[i];
     if (term && !item.item.toLowerCase().includes(term)) return;
     if (cur !== 'all' && item.currency !== cur) return;
+    if (category.value !== 'all' && item.category !== category.value) return;
     if (nf === 'needed' && isNotNeeded) return;
     if (nf === 'not-needed' && !isNotNeeded) return;
+    if (nf === 'starred' && !starred[i]) return;
     if (!meetsRequirements(item)) return;
 
     shown++;
@@ -200,7 +216,10 @@ function render() {
       <div class="meta">Pack: ×${fmt(item.pack_quantity)} &nbsp;•&nbsp; Limit: ${item.purchase_limit == null ? '—' : item.purchase_limit}</div>
       <div class="price ${item.currency === 'Legendary Tournament Credits' ? 'leg' : 'at'}">${item.cost == null ? 'Price unavailable' : fmt(item.cost)}</div>
       <div class="meta">${escapeHtml(item.currency)}</div>
-      <button class="need ${isNotNeeded ? 'active' : ''}" data-need="${i}">${isNotNeeded ? '✓ Marked not needed' : 'Mark as not needed'}</button>
+      <div class="action-row">
+        <button class="icon-btn star" title="Mark important" data-star="${i}">${starred[i] ? '★' : '☆'}</button>
+        <button class="icon-btn cross" title="Cross out / not needed" data-need="${i}">${isNotNeeded ? '✓' : '✕'}</button>
+      </div>
       <div class="qty">
         <button data-minus="${i}" ${disabled ? 'disabled' : ''}>−</button>
         <input data-input="${i}" type="number" min="0" max="${limit}" value="${q}" ${disabled ? 'disabled' : ''}>
@@ -216,6 +235,7 @@ function render() {
   grid.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => setQty(+b.dataset.plus, qty(+b.dataset.plus)+1));
   grid.querySelectorAll('[data-input]').forEach(inp => inp.onchange = () => setQty(+inp.dataset.input, inp.value));
   grid.querySelectorAll('[data-need]').forEach(b => b.onclick = () => toggleNotNeeded(+b.dataset.need));
+  grid.querySelectorAll('[data-star]').forEach(b => b.onclick = () => toggleStar(+b.dataset.star));
 
   updateTotals();
 }
@@ -240,6 +260,7 @@ function escapeHtml(s) {
 
 search.oninput=render;
 currency.onchange=render;
+category.onchange=render;
 needFilter.onchange=render;
 applyReq.onchange=render;
 rankFilter.onchange=render;
@@ -256,10 +277,30 @@ document.getElementById('resetNotNeeded').onclick=()=>{
   save();
   render();
 };
+document.getElementById('resetStars').onclick=()=>{
+  Object.keys(starred).forEach(k=>delete starred[k]);
+  save(); render();
+};
+document.getElementById('resetCart').onclick=()=>{
+  Object.keys(state).forEach(k=>delete state[k]);
+  save(); render();
+};
+
+function checkoutSummary(){
+ const selected=items.map((item,i)=>({item,i,q:qty(i)})).filter(x=>x.q>0&&!notNeeded[x.i]&&x.item.cost!=null);
+ let at=0,leg=0; selected.forEach(x=>{const t=x.q*x.item.cost;if(x.item.currency==="Legendary Tournament Credits")leg+=t;else at+=t;});
+ const rows=selected.map(x=>`<tr><td>${escapeHtml(x.item.item)}</td><td>${escapeHtml(x.item.category||"Others")}</td><td>${x.q}</td><td>${fmt(x.item.pack_quantity*x.q)}</td><td>${fmt(x.item.cost*x.q)}</td><td>${escapeHtml(x.item.currency)}</td></tr>`).join("");
+ const m=document.createElement("div");m.id="checkoutModal";m.className="modal-backdrop";
+ m.innerHTML=`<div class="modal"><h2>STFC Alliance Tournament Store — Purchase Summary</h2><div class="sub">Generated ${new Date().toLocaleString()}</div>
+ ${selected.length?`<table><thead><tr><th>Item</th><th>Category</th><th>Packs</th><th>Item Qty</th><th>Cost</th><th>Currency</th></tr></thead><tbody>${rows}</tbody></table><div class="summary"><div class="total"><div class="label">Alliance Tournament Credits</div><div class="value">${fmt(at)}</div></div><div class="total"><div class="label">Legendary Tournament Credits</div><div class="value">${fmt(leg)}</div></div></div>`:"<p>No items are selected for purchase.</p>"}
+ <div class="modal-actions"><button id="printCheckout">Print</button><button id="closeCheckout">Close</button></div></div>`;
+ document.body.appendChild(m);document.getElementById("closeCheckout").onclick=()=>m.remove();document.getElementById("printCheckout").onclick=()=>window.print();m.onclick=e=>{if(e.target===m)m.remove()};
+}
+document.getElementById("checkout").onclick=checkoutSummary;
 
 async function loadStoreData() {
   try {
-    const response = await fetch("alliance_tournament_store_updated.json", {
+    const response = await fetch("alliance_tournament_store_v3.json", {
       cache: "no-cache"
     });
 
@@ -279,7 +320,7 @@ async function loadStoreData() {
     grid.innerHTML = `
       <div class="empty">
         <strong>Unable to load store data.</strong><br>
-        Make sure <code>alliance_tournament_store_updated.json</code>
+        Make sure <code>alliance_tournament_store_v3.json</code>
         is in the same folder as this page.
         <br><br>
         If you opened the page directly from your computer, your browser
