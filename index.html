@@ -53,7 +53,7 @@ footer{padding:10px 18px 24px;color:var(--muted);font-size:11px}
 <body>
 <header>
   <h1>STFC Alliance Tournament Store Planner</h1>
-  <div class="sub">Store data is loaded from alliance_tournament_store_v3.json. Cart quantities, stars, and crossed-out items persist in this browser.</div>
+  <div class="sub">Store data is loaded from alliance_tournament_store.json. Cart quantities, stars, and crossed-out items persist in this browser.</div>
 
   <div class="controls">
     <input id="search" class="search" placeholder="Search items...">
@@ -300,7 +300,7 @@ document.getElementById("checkout").onclick=checkoutSummary;
 
 async function loadStoreData() {
   try {
-    const response = await fetch("alliance_tournament_store_v3.json", {
+    const response = await fetch("alliance_tournament_store.json", {
       cache: "no-cache"
     });
 
@@ -320,7 +320,7 @@ async function loadStoreData() {
     grid.innerHTML = `
       <div class="empty">
         <strong>Unable to load store data.</strong><br>
-        Make sure <code>alliance_tournament_store_v3.json</code>
+        Make sure <code>alliance_tournament_store.json</code>
         is in the same folder as this page.
         <br><br>
         If you opened the page directly from your computer, your browser
