@@ -14,19 +14,24 @@ body{margin:0;background:radial-gradient(circle at 50% 0,#173c48 0,#071017 55%);
 header{position:sticky;top:0;z-index:10;background:rgba(7,16,23,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 18px}
 h1{font-size:20px;margin:0 0 4px}
 .sub{font-size:12px;color:var(--muted)}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.controls{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:8px;margin-top:12px;align-items:center}.primary-actions{display:flex;gap:7px;flex-wrap:wrap}.quick-filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.quick-toggle{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#0b1b23;color:var(--muted);font-size:12px;cursor:pointer}.quick-toggle:has(input:checked){color:var(--text);border-color:#52717d;background:#122d38}.quick-toggle input{accent-color:var(--green)}.filter-panel{margin-top:9px;border:1px solid var(--border);border-radius:9px;background:rgba(11,27,35,.72);overflow:hidden}.filter-panel summary{cursor:pointer;padding:9px 11px;font-size:12px;color:var(--text);font-weight:600;list-style:none}.filter-panel summary::-webkit-details-marker{display:none}.filter-panel summary:before{content:"▸";display:inline-block;margin-right:7px;color:var(--muted);transition:.15s}.filter-panel[open] summary:before{transform:rotate(90deg)}.filter-content{display:flex;gap:8px;flex-wrap:wrap;padding:0 10px 10px}.filter-group{display:flex;align-items:center;gap:5px}.filter-group label{font-size:11px;color:var(--muted)}
 .search{flex:1;min-width:210px;background:#0b1b23;border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:8px}
 select,input[type=number]{background:#0b1b23;border:1px solid var(--border);color:var(--text);padding:8px 9px;border-radius:7px}
 button{font:inherit;border:1px solid var(--border);background:#122833;color:var(--text);border-radius:7px;padding:7px 10px;cursor:pointer}
 button:hover{background:#1b3946}
 .action-row{display:flex;gap:5px;margin-top:2px}.icon-btn{width:36px;height:32px;padding:0;font-size:19px}.icon-btn.star{color:#ffd45a}.icon-btn.cross{color:#ff8f8f}.checkout-btn{background:#1c4731;border-color:#3f8159;font-weight:700}.cart-reset{background:#3b2222}
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}.modal{width:min(950px,100%);max-height:90vh;overflow:auto;background:#0d2029;border:1px solid var(--border);border-radius:12px;padding:20px}.modal table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}.modal th,.modal td{border-bottom:1px solid #29434d;padding:7px;text-align:left}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
+@media(max-width:760px){.controls{grid-template-columns:1fr}.primary-actions{width:100%}.primary-actions button{flex:1}.quick-toggle{flex:1;justify-content:center}}
 @media print{body>*:not(#checkoutModal){display:none!important}#checkoutModal{display:block!important;position:static;background:white;color:black;padding:0}#checkoutModal .modal{max-height:none;box-shadow:none;border:0;width:100%;background:white;color:black}#checkoutModal .modal-actions{display:none}#checkoutModal table{color:black}}
 .toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:#0b1b23}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .filter-label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.summary{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.summary{position:sticky;bottom:0;z-index:9;display:flex;gap:10px;flex-wrap:wrap;margin:0;padding:10px 16px;background:rgba(7,16,23,.97);backdrop-filter:blur(8px);border-top:1px solid var(--border)}
 .total{min-width:200px;background:#0d2029;border:1px solid var(--border);border-radius:10px;padding:9px 12px}
+.help-btn{width:34px;height:34px;padding:0;border-radius:50%;font-weight:800;font-size:16px}
+.help-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.help-modal{width:min(720px,100%);max-height:85vh;overflow:auto;background:#0d2029;border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.help-modal h2{margin:0 0 8px}.help-modal h3{margin:18px 0 6px;font-size:14px}.help-modal p,.help-modal li{font-size:13px;line-height:1.5;color:#c4d3d9}.help-modal ul{padding-left:20px}.help-close{display:flex;justify-content:flex-end;margin-top:18px}
 .total .label{font-size:11px;color:var(--muted)}
 .total .value{font-size:21px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px;padding:16px}
@@ -57,65 +62,47 @@ footer{padding:10px 18px 24px;color:var(--muted);font-size:11px}
 
   <div class="controls">
     <input id="search" class="search" placeholder="Search items...">
-    <select id="currency">
-      <option value="all">All currencies</option>
-      <option value="Alliance Tournament Credits">Alliance Tournament Credits</option>
-      <option value="Legendary Tournament Credits">Legendary Tournament Credits</option>
-    </select>
-    <select id="category">
-      <option value="all">All categories</option>
-      <option>Artifact</option><option>Tech</option><option>Officers</option>
-      <option>Ships Bps and Refits</option><option>Primes</option><option>Others</option>
-    </select>
-    <select id="needFilter">
-      <option value="all">All items</option>
-      <option value="needed">Needed only</option>
-      <option value="not-needed">Crossed out only</option><option value="starred">Starred only</option>
-    </select>
-    <button id="checkout" class="checkout-btn">Checkout / Summary</button><button id="resetCart">Reset Cart</button><button id="resetQty">Reset quantities</button><button id="resetStars">Clear stars</button>
-    <button id="resetNotNeeded">Clear “Not needed”</button>
+    <div class="primary-actions">
+      <button id="checkout" class="checkout-btn">Checkout / Summary</button>
+      <button id="resetCart">Reset Cart</button><button id="helpButton" class="help-btn" title="How to use this store planner">?</button>
+    </div>
   </div>
 
-  <div class="filters">
-    <label class="toggle"><input id="applyReq" type="checkbox"> Filter by my requirements</label>
-    <label class="filter-label">Rank
-      <select id="rankFilter">
-        <option value="0">Any</option>
-        <option value="1">Novice+</option>
-        <option value="2">Apprentice+</option>
-        <option value="3">Adept+</option>
-        <option value="4">Expert+</option>
-        <option value="5">Master</option>
-      </select>
-    </label>
-    <label class="filter-label">Ops
-      <select id="opsFilter">
-        <option value="">Any</option>
-        <option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option><option value="6">6+</option><option value="7">7+</option><option value="8">8+</option><option value="9">9+</option><option value="10">10+</option><option value="11">11+</option><option value="12">12+</option><option value="13">13+</option><option value="14">14+</option><option value="15">15+</option><option value="16">16+</option><option value="17">17+</option><option value="18">18+</option><option value="19">19+</option><option value="20">20+</option><option value="21">21+</option><option value="22">22+</option><option value="23">23+</option><option value="24">24+</option><option value="25">25+</option><option value="26">26+</option><option value="27">27+</option><option value="28">28+</option><option value="29">29+</option><option value="30">30+</option><option value="31">31+</option><option value="32">32+</option><option value="33">33+</option><option value="34">34+</option><option value="35">35+</option><option value="36">36+</option><option value="37">37+</option><option value="38">38+</option><option value="39">39+</option><option value="40">40+</option><option value="41">41+</option><option value="42">42+</option><option value="43">43+</option><option value="44">44+</option><option value="45">45+</option><option value="46">46+</option><option value="47">47+</option><option value="48">48+</option><option value="49">49+</option><option value="50">50+</option><option value="51">51+</option><option value="52">52+</option><option value="53">53+</option><option value="54">54+</option><option value="55">55+</option><option value="56">56+</option><option value="57">57+</option><option value="58">58+</option><option value="59">59+</option><option value="60">60+</option><option value="61">61+</option><option value="62">62+</option><option value="63">63+</option><option value="64">64+</option><option value="65">65+</option><option value="66">66+</option><option value="67">67+</option><option value="68">68+</option><option value="69">69+</option><option value="70">70+</option><option value="71">71+</option><option value="72">72+</option><option value="73">73+</option><option value="74">74+</option><option value="75">75+</option><option value="76">76+</option><option value="77">77+</option><option value="78">78+</option><option value="79">79+</option><option value="80">80+</option>
-      </select>
-    </label>
-    <label class="filter-label">Emerald Chain
-      <select id="ecFilter">
-        <option value="">Any</option>
-        <option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option><option value="6">6+</option><option value="7">7+</option><option value="8">8+</option><option value="9">9+</option><option value="10">10+</option><option value="11">11+</option><option value="12">12+</option><option value="13">13+</option><option value="14">14+</option><option value="15">15+</option><option value="16">16+</option><option value="17">17+</option><option value="18">18+</option><option value="19">19+</option><option value="20">20+</option><option value="21">21+</option><option value="22">22+</option><option value="23">23+</option><option value="24">24+</option><option value="25">25+</option><option value="26">26+</option><option value="27">27+</option><option value="28">28+</option><option value="29">29+</option><option value="30">30+</option><option value="31">31+</option><option value="32">32+</option><option value="33">33+</option><option value="34">34+</option><option value="35">35+</option><option value="36">36+</option><option value="37">37+</option><option value="38">38+</option><option value="39">39+</option><option value="40">40+</option><option value="41">41+</option><option value="42">42+</option><option value="43">43+</option><option value="44">44+</option><option value="45">45+</option><option value="46">46+</option><option value="47">47+</option><option value="48">48+</option><option value="49">49+</option><option value="50">50+</option><option value="51">51+</option><option value="52">52+</option><option value="53">53+</option><option value="54">54+</option><option value="55">55+</option><option value="56">56+</option><option value="57">57+</option><option value="58">58+</option><option value="59">59+</option><option value="60">60+</option>
-      </select>
-    </label>
+  <div class="quick-filters">
+    <label class="quick-toggle"><input id="hideNotNeeded" type="checkbox"> Hide crossed-out</label>
+    <label class="quick-toggle"><input id="starredOnly" type="checkbox"> ★ Starred only</label>
   </div>
 
-  <div class="summary">
+  <details class="filter-panel">
+    <summary>Filters &amp; Requirements</summary>
+    <div class="filter-content">
+      <div class="filter-group"><label for="currency">Currency</label>
+        <select id="currency"><option value="all">All currencies</option><option value="Alliance Tournament Credits">Alliance Tournament Credits</option><option value="Legendary Tournament Credits">Legendary Tournament Credits</option></select>
+      </div>
+      <div class="filter-group"><label for="category">Category</label>
+        <select id="category"><option value="all">All categories</option><option>Artifact</option><option>Tech</option><option>Officers</option><option>Ships Bps and Refits</option><option>Primes</option><option>Others</option></select>
+      </div>
+      <label class="quick-toggle"><input id="applyReq" type="checkbox"> Apply requirements</label>
+      <div class="filter-group"><label for="rankFilter">Rank</label><select id="rankFilter"><option value="0">Any</option><option value="1">Novice+</option><option value="2">Apprentice+</option><option value="3">Adept+</option><option value="4">Expert+</option><option value="5">Master</option></select></div>
+      <div class="filter-group"><label for="opsFilter">Ops</label><select id="opsFilter"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option><option value="6">6+</option><option value="7">7+</option><option value="8">8+</option><option value="9">9+</option><option value="10">10+</option><option value="11">11+</option><option value="12">12+</option><option value="13">13+</option><option value="14">14+</option><option value="15">15+</option><option value="16">16+</option><option value="17">17+</option><option value="18">18+</option><option value="19">19+</option><option value="20">20+</option><option value="21">21+</option><option value="22">22+</option><option value="23">23+</option><option value="24">24+</option><option value="25">25+</option><option value="26">26+</option><option value="27">27+</option><option value="28">28+</option><option value="29">29+</option><option value="30">30+</option><option value="31">31+</option><option value="32">32+</option><option value="33">33+</option><option value="34">34+</option><option value="35">35+</option><option value="36">36+</option><option value="37">37+</option><option value="38">38+</option><option value="39">39+</option><option value="40">40+</option><option value="41">41+</option><option value="42">42+</option><option value="43">43+</option><option value="44">44+</option><option value="45">45+</option><option value="46">46+</option><option value="47">47+</option><option value="48">48+</option><option value="49">49+</option><option value="50">50+</option><option value="51">51+</option><option value="52">52+</option><option value="53">53+</option><option value="54">54+</option><option value="55">55+</option><option value="56">56+</option><option value="57">57+</option><option value="58">58+</option><option value="59">59+</option><option value="60">60+</option><option value="61">61+</option><option value="62">62+</option><option value="63">63+</option><option value="64">64+</option><option value="65">65+</option><option value="66">66+</option><option value="67">67+</option><option value="68">68+</option><option value="69">69+</option><option value="70">70+</option><option value="71">71+</option><option value="72">72+</option><option value="73">73+</option><option value="74">74+</option><option value="75">75+</option><option value="76">76+</option><option value="77">77+</option><option value="78">78+</option><option value="79">79+</option><option value="80">80+</option></select></div>
+      <div class="filter-group"><label for="ecFilter">Emerald Chain</label><select id="ecFilter"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option><option value="6">6+</option><option value="7">7+</option><option value="8">8+</option><option value="9">9+</option><option value="10">10+</option><option value="11">11+</option><option value="12">12+</option><option value="13">13+</option><option value="14">14+</option><option value="15">15+</option><option value="16">16+</option><option value="17">17+</option><option value="18">18+</option><option value="19">19+</option><option value="20">20+</option><option value="21">21+</option><option value="22">22+</option><option value="23">23+</option><option value="24">24+</option><option value="25">25+</option><option value="26">26+</option><option value="27">27+</option><option value="28">28+</option><option value="29">29+</option><option value="30">30+</option><option value="31">31+</option><option value="32">32+</option><option value="33">33+</option><option value="34">34+</option><option value="35">35+</option><option value="36">36+</option><option value="37">37+</option><option value="38">38+</option><option value="39">39+</option><option value="40">40+</option><option value="41">41+</option><option value="42">42+</option><option value="43">43+</option><option value="44">44+</option><option value="45">45+</option><option value="46">46+</option><option value="47">47+</option><option value="48">48+</option><option value="49">49+</option><option value="50">50+</option><option value="51">51+</option><option value="52">52+</option><option value="53">53+</option><option value="54">54+</option><option value="55">55+</option><option value="56">56+</option><option value="57">57+</option><option value="58">58+</option><option value="59">59+</option><option value="60">60+</option></select></div>
+      <button id="resetFilters">Reset Filters</button>
+      <button id="resetStars">Clear stars</button>
+      <button id="resetNotNeeded">Clear crosses</button>
+    </div>
+  </details>
+</header>
+
+
+<main id="grid" class="grid"></main>
+
+<div class="summary">
     <div class="total"><div class="label">Alliance Tournament Credits</div><div id="atTotal" class="value">0</div></div>
     <div class="total"><div class="label">Legendary Tournament Credits</div><div id="legTotal" class="value">0</div></div>
     <div class="total"><div class="label">Selected purchase packs</div><div id="packTotal" class="value">0</div></div>
     <div class="total"><div class="label">Items crossed out</div><div id="notNeededTotal" class="value">0</div></div>
   </div>
-</header>
 
-<main id="grid" class="grid"></main>
-
-<footer>
-  Requirements are included only where they could be found in the supplied workbook. Rank means the minimum Alliance Tournament league/rank; Ops is the minimum Ops level; Emerald Chain is the minimum Emerald Chain level. Unknown requirements are not guessed.
-  The 7-day cooldown is not treated as a restriction: in this planner, an item being on cooldown simply means it has already been bought and is therefore still a normal store item.
-</footer>
 
 <script>
 let items = [];
@@ -128,7 +115,8 @@ const grid = document.getElementById('grid');
 const search = document.getElementById('search');
 const currency = document.getElementById('currency');
 const category = document.getElementById('category');
-const needFilter = document.getElementById('needFilter');
+const hideNotNeeded = document.getElementById('hideNotNeeded');
+const starredOnly = document.getElementById('starredOnly');
 const applyReq = document.getElementById('applyReq');
 const rankFilter = document.getElementById('rankFilter');
 const opsFilter = document.getElementById('opsFilter');
@@ -185,7 +173,6 @@ function toggleStar(i) {
 function render() {
   const term = search.value.trim().toLowerCase();
   const cur = currency.value;
-  const nf = needFilter.value;
   grid.innerHTML = '';
   let shown = 0;
 
@@ -194,9 +181,8 @@ function render() {
     if (term && !item.item.toLowerCase().includes(term)) return;
     if (cur !== 'all' && item.currency !== cur) return;
     if (category.value !== 'all' && item.category !== category.value) return;
-    if (nf === 'needed' && isNotNeeded) return;
-    if (nf === 'not-needed' && !isNotNeeded) return;
-    if (nf === 'starred' && !starred[i]) return;
+    if (hideNotNeeded.checked && isNotNeeded) return;
+    if (starredOnly.checked && !starred[i]) return;
     if (!meetsRequirements(item)) return;
 
     shown++;
@@ -261,15 +247,17 @@ function escapeHtml(s) {
 search.oninput=render;
 currency.onchange=render;
 category.onchange=render;
-needFilter.onchange=render;
+hideNotNeeded.onchange=render;
+starredOnly.onchange=render;
 applyReq.onchange=render;
 rankFilter.onchange=render;
 opsFilter.onchange=render;
 ecFilter.onchange=render;
 
-document.getElementById('resetQty').onclick=()=>{
-  Object.keys(state).forEach(k=>delete state[k]);
-  save();
+document.getElementById('resetFilters').onclick=()=>{
+  search.value='';
+  currency.value='all'; category.value='all'; hideNotNeeded.checked=false; starredOnly.checked=false;
+  applyReq.checked=false; rankFilter.value='0'; opsFilter.value=''; ecFilter.value='';
   render();
 };
 document.getElementById('resetNotNeeded').onclick=()=>{
@@ -285,6 +273,52 @@ document.getElementById('resetCart').onclick=()=>{
   Object.keys(state).forEach(k=>delete state[k]);
   save(); render();
 };
+
+
+function openHelp() {
+  const modal = document.createElement("div");
+  modal.id = "helpModal";
+  modal.className = "help-modal-backdrop";
+  modal.innerHTML = `
+    <div class="help-modal">
+      <h2>STFC Alliance Tournament Store Planner</h2>
+      <p>This page helps you plan purchases from the Alliance Tournament store before spending your event currencies.</p>
+
+      <h3>Building your cart</h3>
+      <ul>
+        <li>Use the <strong>+</strong>, <strong>−</strong>, or quantity box on an item to choose how many packs you want to buy.</li>
+        <li>Your selected quantities are automatically saved in this browser.</li>
+        <li><strong>Reset Cart</strong> clears all quantities back to zero. It does not remove your stars or crossed-out items.</li>
+      </ul>
+
+      <h3>Stars and crossed-out items</h3>
+      <ul>
+        <li>☆ / ★ marks an item as important. Starred items are saved in this browser.</li>
+        <li>✕ crosses out an item you do not need. Crossed-out items cannot be added to the cart and are excluded from checkout.</li>
+        <li>The quick filters let you hide crossed-out items or show only starred items.</li>
+      </ul>
+
+      <h3>Finding items</h3>
+      <ul>
+        <li>Use Search, Currency, and Category to narrow the store.</li>
+        <li>Open <strong>Filters &amp; Requirements</strong> when you want to filter by Rank, Ops level, or Emerald Chain level.</li>
+        <li>Requirement filtering only applies when <strong>Filter by my requirements</strong> is enabled.</li>
+      </ul>
+
+      <h3>Checkout</h3>
+      <p><strong>Checkout / Summary</strong> creates a shopping list of the items currently selected, including quantities and currency totals. You can print the summary or save it as a PDF.</p>
+
+      <h3>Store data</h3>
+      <p>The store data is generated from the repository CSV and loaded from <code>alliance_tournament_store.json</code>. The game-store order is preserved by the display order in the data.</p>
+
+      <div class="help-close"><button id="closeHelp">Close</button></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.getElementById("closeHelp").onclick = () => modal.remove();
+  modal.onclick = e => { if (e.target === modal) modal.remove(); };
+}
+document.getElementById("helpButton").onclick = openHelp;
 
 function checkoutSummary(){
  const selected=items.map((item,i)=>({item,i,q:qty(i)})).filter(x=>x.q>0&&!notNeeded[x.i]&&x.item.cost!=null);
